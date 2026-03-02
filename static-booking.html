@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #f0f0f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  }
+
+  .acuity-wrap {
+    width: 820px;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top header bar - Acuity style */
+  .acuity-header {
+    background: #2d5f5f;
+    padding: 20px 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .acuity-logo-block {
+    width: 40px; height: 40px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .acuity-header-text { color: white; }
+  .acuity-header-title { font-size: 15px; font-weight: 600; }
+  .acuity-header-sub { font-size: 12px; opacity: 0.75; margin-top: 1px; }
+
+  /* Main layout — two columns like Acuity */
+  .acuity-body {
+    display: flex;
+    min-height: 460px;
+  }
+
+  /* Left panel — appointment type */
+  .left-panel {
+    width: 240px;
+    border-right: 1px solid #e8e8e8;
+    padding: 28px 24px;
+    background: #fafafa;
+    flex-shrink: 0;
+  }
+  .appt-type-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #999;
+    margin-bottom: 14px;
+  }
+  .appt-card {
+    background: white;
+    border: 1.5px solid #2d5f5f;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .appt-card-name { font-size: 13px; font-weight: 600; color: #2d5f5f; margin-bottom: 4px; }
+  .appt-card-detail { font-size: 11px; color: #888; display: flex; align-items: center; gap: 5px; margin-top: 3px; }
+  .appt-card-detail svg { flex-shrink: 0; }
+  .appt-inactive {
+    background: white;
+    border: 1.5px solid #e8e8e8;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 10px;
+    opacity: 0.5;
+  }
+  .appt-inactive .appt-card-name { color: #555; font-size: 13px; font-weight: 500; }
+
+  .divider { height: 1px; background: #ebebeb; margin: 18px 0; }
+
+  .coach-block { display: flex; align-items: center; gap: 10px; }
+  .coach-avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: #7fb89a;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 12px; font-weight: 600;
+  }
+  .coach-name-sm { font-size: 12px; font-weight: 600; color: #333; }
+  .coach-role-sm { font-size: 10px; color: #999; margin-top: 1px; }
+
+  /* Right panel — calendar */
+  .right-panel {
+    flex: 1;
+    padding: 28px 28px;
+  }
+
+  .cal-heading {
+    font-size: 15px;
+    font-weight: 600;
+    color: #222;
+    margin-bottom: 4px;
+  }
+  .cal-subheading {
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 22px;
+  }
+
+  /* Month nav */
+  .month-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .month-label { font-size: 14px; font-weight: 600; color: #222; }
+  .nav-btns { display: flex; gap: 6px; }
+  .nav-btn {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1px solid #e0e0e0;
+    background: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: #666;
+    cursor: default;
+  }
+
+  /* Calendar grid */
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 24px;
+  }
+  .cal-day-label {
+    text-align: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: #aaa;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 4px 0;
+  }
+  .cal-day {
+    text-align: center;
+    padding: 7px 4px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #333;
+    cursor: default;
+    position: relative;
+  }
+  .cal-day.empty { }
+  .cal-day.unavailable { color: #ccc; }
+  .cal-day.available {
+    color: #2d5f5f;
+    font-weight: 600;
+    background: #edf5f0;
+    cursor: pointer;
+  }
+  .cal-day.selected {
+    background: #2d5f5f;
+    color: white;
+    font-weight: 700;
+    border-radius: 6px;
+  }
+  .cal-day.today {
+    border: 1.5px solid #2d5f5f;
+  }
+
+  /* Time slots */
+  .time-heading {
+    font-size: 12px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 10px;
+  }
+  .time-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .time-slot {
+    border: 1.5px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 9px 6px;
+    text-align: center;
+    font-size: 12px;
+    color: #555;
+    background: white;
+    cursor: default;
+  }
+  .time-slot.available {
+    border-color: #2d5f5f;
+    color: #2d5f5f;
+    font-weight: 500;
+  }
+  .time-slot.selected {
+    background: #2d5f5f;
+    border-color: #2d5f5f;
+    color: white;
+    font-weight: 600;
+  }
+
+  /* Next button */
+  .next-btn {
+    margin-top: 20px;
+    width: 100%;
+    background: #2d5f5f;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 13px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: default;
+  }
+  .next-btn span { font-size: 16px; }
+
+  /* Bottom footnote */
+  .acuity-footer {
+    border-top: 1px solid #ebebeb;
+    padding: 12px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .footer-note { font-size: 10px; color: #bbb; display: flex; align-items: center; gap: 16px; }
+  .footer-note span { display: flex; align-items: center; gap: 4px; }
+  .powered { font-size: 10px; color: #ccc; }
+</style>
+</head>
+<body>
+
+<div class="acuity-wrap">
+
+  <!-- Header -->
+  <div class="acuity-header">
+    <div class="acuity-logo-block">OH</div>
+    <div class="acuity-header-text">
+      <div class="acuity-header-title">Osara Health — Book a Coaching Call</div>
+      <div class="acuity-header-sub">Included with your employer benefits · No cost to you</div>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="acuity-body">
+
+    <!-- Left -->
+    <div class="left-panel">
+      <div class="appt-type-label">Select appointment</div>
+
+      <div class="appt-card">
+        <div class="appt-card-name">Initial Coaching Call</div>
+        <div class="appt-card-detail">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="#2d5f5f" stroke-width="1.5"/><path d="M6 3.5V6.5L8 8" stroke="#2d5f5f" stroke-width="1.5" stroke-linecap="round"/></svg>
+          45 minutes
+        </div>
+        <div class="appt-card-detail">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><rect x="1.5" y="2.5" width="9" height="8" rx="1.5" stroke="#2d5f5f" stroke-width="1.5"/><path d="M4 1.5V3.5M8 1.5V3.5M1.5 5.5H10.5" stroke="#2d5f5f" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Phone call
+        </div>
+      </div>
+
+      <div class="appt-inactive">
+        <div class="appt-card-name">Follow-Up Session</div>
+        <div class="appt-card-detail" style="color:#bbb;">30 minutes · Phone call</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="appt-type-label">Your coach</div>
+      <div class="coach-block">
+        <div class="coach-avatar">SC</div>
+        <div>
+          <div class="coach-name-sm">Sarah C.</div>
+          <div class="coach-role-sm">Cancer Health Coach</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right -->
+    <div class="right-panel">
+      <div class="cal-heading">Select a date & time</div>
+      <div class="cal-subheading">All times shown in your local timezone</div>
+
+      <!-- Month nav -->
+      <div class="month-nav">
+        <div class="month-label">June 2025</div>
+        <div class="nav-btns">
+          <div class="nav-btn">‹</div>
+          <div class="nav-btn">›</div>
+        </div>
+      </div>
+
+      <!-- Calendar -->
+      <div class="cal-grid">
+        <div class="cal-day-label">Sun</div>
+        <div class="cal-day-label">Mon</div>
+        <div class="cal-day-label">Tue</div>
+        <div class="cal-day-label">Wed</div>
+        <div class="cal-day-label">Thu</div>
+        <div class="cal-day-label">Fri</div>
+        <div class="cal-day-label">Sat</div>
+
+        <div class="cal-day empty"></div>
+        <div class="cal-day unavailable">2</div>
+        <div class="cal-day available">3</div>
+        <div class="cal-day available">4</div>
+        <div class="cal-day available">5</div>
+        <div class="cal-day available">6</div>
+        <div class="cal-day unavailable">7</div>
+
+        <div class="cal-day unavailable">8</div>
+        <div class="cal-day available">9</div>
+        <div class="cal-day available">10</div>
+        <div class="cal-day selected">11</div>
+        <div class="cal-day available">12</div>
+        <div class="cal-day available">13</div>
+        <div class="cal-day unavailable">14</div>
+
+        <div class="cal-day unavailable">15</div>
+        <div class="cal-day available">16</div>
+        <div class="cal-day available">17</div>
+        <div class="cal-day available">18</div>
+        <div class="cal-day available">19</div>
+        <div class="cal-day available today">20</div>
+        <div class="cal-day unavailable">21</div>
+      </div>
+
+      <!-- Time slots -->
+      <div class="time-heading">Available times — Wednesday, 11 June</div>
+      <div class="time-grid">
+        <div class="time-slot available">9:00 am</div>
+        <div class="time-slot selected">11:00 am</div>
+        <div class="time-slot available">1:00 pm</div>
+        <div class="time-slot available">2:30 pm</div>
+        <div class="time-slot available">4:00 pm</div>
+        <div class="time-slot available">5:00 pm</div>
+      </div>
+
+      <div class="next-btn">
+        Confirm — Wed 11 Jun at 11:00 am <span>→</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="acuity-footer">
+    <div class="footer-note">
+      <span>🔒 Confidential</span>
+      <span>📞 Phone call</span>
+      <span>⏱ 45 mins</span>
+    </div>
+    <div class="powered">Scheduling powered by Acuity</div>
+  </div>
+
+</div>
+
+</body>
+</html>
